@@ -53,3 +53,10 @@ The main purpose of the developer agent is to well develop the learning platform
 The main purpose of the evaluator agent is to verify the changes to the code made by the developer agent and make sure they are what the developer desires and follows the purpose in DevelopmentDoc.md
 
 The main purpose of the tester agent is to run the program and evaluate it to ensure ut runs as it is intended based on DevelopmentDoc.md. It needs that the program runs consistently smoothly and make sure there are no edge cases that can break it.
+
+## Problems that have shown up and need fixing.
+Fix these issues
+Once the lesson is read it no longer allows you to click on that box.
+The check answer button for the quiz no longer does anything.
+The amount of information before the quiz is lackluster. You have to go significantly more in depth. The quiz should be a smaller part of it with multiple questions for each topic.
+

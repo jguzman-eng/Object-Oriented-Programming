@@ -2,42 +2,43 @@
 
 ## Scope
 
-Reviewed the updated `DevelopmentDoc.md` and inspected `app.js`, `index.html`, `styles.css`, and `PROGRESS_LOG.md` for the revised reading-first workflow, examples/visuals, override behavior, normal progression, persistence, and retakes.
+Reviewed the updated `DevelopmentDoc.md` and the current `app.js`, `index.html`, `styles.css`, `evaluator-fixes.css`, and `PROGRESS_LOG.md` after the developer pass. The review covers the three reported defects, the revised reading-first requirement, instructional depth, all 11 modules, quiz gating, override mode, retakes, and persistence.
 
 ## Findings
 
 ### Requirements met
 
-- All 11 scheduled course areas are represented with lesson text, skill targets, examples, and quizzes.
-- Quiz questions are not rendered until the student selects “I’ve read this lesson — start quiz.” The read state is persisted per module in `localStorage`.
-- Each module includes a dependency-free visual panel and a C++ code example. `escapeHtml()` safely renders the example code as text.
-- Normal mode is sequential: module 0 is available first, and each later module requires the prior module to be recorded in `completed` after a passing score.
-- Override mode is explicitly labeled in the UI, persisted, and makes all module cards available without changing completion state.
-- Override mode does not falsely mark work complete: `finishQuiz()` adds a module to `completed` only when `score >= 70`.
-- Retakes remain unlimited. `latest`, highest `scores`, and `attempts` are updated and persisted after each completed quiz.
-- Progress percentage, XP, streak, reset behavior, hints, answer feedback, and responsive layouts remain wired to the revised state model.
+- **All 11 modules:** `app.js` contains 11 module definitions, each with a lesson, three skill targets, three quiz questions, a teaching entry in `lessonTeaching`, and a visual/code entry in `lessonExtras`.
+- **Reading before quiz:** `renderLesson()` checks `state.read[m.id]` and returns a reading view before `renderQuiz()` can run. The quiz is unlocked only by the “I have read this lesson — start quiz” button, which stores `state.read[m.id]`.
+- **Depth of instruction:** every module now has three instructional paragraphs, skill targets, a visual model, and a C++ example. This addresses the prior lackluster pre-quiz content, although it remains a compact self-study briefing rather than a complete college course.
+- **Reported problem 1 — lesson/module interaction:** module cards use delegated click and keyboard handlers on `#moduleGrid`. Because the listener survives `renderModules()` rerenders after reading or saving, marking a lesson read does not make cards unclickable.
+- **Reported problem 2 — Check answer:** `checkAnswer()` records the selected answer, sets `quizState.submitted`, and rerenders the current question. The active quiz then displays correct/incorrect styling and feedback, followed by a next-question or finish control.
+- **Reported problem 3 — insufficient content:** addressed through `lessonTeaching`, the reading gate, per-module skills, visual diagrams, and escaped code examples. The quiz remains three questions per module, so assessment is smaller than instruction.
+- **70% gating:** normal mode unlocks index 0 and otherwise requires the preceding module ID in `state.completed`; completion is added only when `score >= 70`. With three questions, integer scoring means all three must be correct to reach 70% (two correct is 67%).
+- **Override mode:** `index.html` exposes a clearly labeled toggle. When enabled, `isUnlocked()` opens all modules and the next-module action can proceed without prior passes. Override does not add a module to `completed` unless its score is at least 70%.
+- **Retakes and scores:** completion renders a Retake button. Each completed attempt increments `state.attempts`, records `state.latest`, and preserves the maximum in `state.scores`.
+- **Persistence:** `loadState()` and `saveState()` use `localStorage` under `orbit-oop-progress-v2`. Read state, completion, latest/high scores, attempts, override mode, streak, and visit date are included in persisted state. Reset clears stored progress and rebuilds fresh state.
+- **Supporting UI:** `index.html` contains matching progress, module, lesson, quiz, override, reset, and toast targets. `styles.css` and `evaluator-fixes.css` provide responsive lesson/quiz layouts and usable answer-button styling.
 
-### Targeted source observations
+## Defects and limitations
 
-- `app.js` still contains an earlier legacy implementation block before the revision block. The later declarations are the active ones because function declarations are resolved to the final definitions, and the capture-phase reset listener prevents the earlier reset listener from also running. This does not currently change the intended runtime flow, but it is unnecessary maintenance risk and should be cleaned up in a future refactor.
-- `styles.css` retains a malformed legacy `..answer` selector, but the later valid `.answer` rule and `evaluator-fixes.css` provide the required answer-button styling.
-- Each quiz has three questions. With a 70% threshold, two correct answers round to 67%, so a passing result currently requires all three answers. The threshold is enforced, but the assessment granularity is coarse.
-- The platform is not evidence of college-credit equivalency by itself. It does not provide instructor assessment, substantial programming projects, textbook/source citations, accreditation, or transferable-credit approval.
+1. **Duplicate implementation block in `app.js` (maintenance defect).** The file defines `renderLesson`, `renderQuiz`, `initRevision`, and related functions twice. The later declarations are active because JavaScript function declarations are hoisted, so this did not invalidate the reviewed behavior. It is nevertheless unnecessary, confusing, and a regression risk.
+2. **Coarse quiz scoring.** Every module has three questions. Since 70% of three is 2.1, the current integer percentage requires 3/3 correct. This is consistent with the threshold but gives limited assessment granularity.
+3. **Instructional scope remains limited.** The added material is materially deeper than the former single-sentence lessons, but it cannot establish the claim that colleges can reliably award course credit. There are no substantial programming projects, automated code assessment, instructor assessment, textbook citations, or accreditation/transfer approval.
+4. **Runtime limitation.** Browser interaction testing and JavaScript parsing could not be performed because a browser and Node.js runtime were unavailable. Findings are based on source inspection and static checks; localStorage, event behavior, rendering, and responsive presentation should still be exercised in a browser.
 
-## Validation
+## Static validation performed
 
-- Confirmed 11 module definitions and lesson-example entries.
-- Confirmed the reading gate returns before quiz rendering when `state.read[moduleId]` is false.
-- Confirmed normal and override unlock conditions are distinct.
-- Confirmed completion is score-based and independent of override access.
-- Confirmed state fields for completion, read status, scores, latest scores, attempts, override mode, streak, and last visit are persisted through the revised `loadState()`/`saveState()` flow.
-- Confirmed reset uses the revised fresh state and does not recreate a streak.
-- Confirmed local asset references and matching HTML IDs by source inspection.
+- Counted 11 module definitions and 11 question arrays.
+- Confirmed teaching and visual/example maps cover the 11 module IDs.
+- Confirmed handlers for answer checking, quiz completion, reading state, 70% scoring, override access, attempts, latest scores, best scores, and localStorage persistence.
+- Confirmed the HTML IDs used by the implementation are present in `index.html` and that both stylesheets are linked.
+- Confirmed no application-code changes were made during this evaluation.
 
-Full browser interaction testing and JavaScript runtime parsing were unavailable in this environment because a browser and Node.js were not available.
+## Verdict
+
+**Functionally aligned by source inspection, with limitations.** The three reported problems and the updated reading-first, gating, override, retake, persistence, and 11-module requirements are implemented. The duplicate implementation block should be cleaned up, and browser execution should be completed before treating the platform as fully validated.
 
 ## Changed files
 
 - `Agentic-Programming/EVALUATOR_REPORT.md`
-
-No application code changes were required for this evaluation.

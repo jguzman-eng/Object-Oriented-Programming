@@ -1,5 +1,27 @@
 # Developer Agent Progress Log
 
+## 2026-12-03 — Developer fix: lesson interaction and quiz flow
+
+Addressed the three outstanding problems from the updated development document.
+
+### Delivered
+
+- Expanded every module's required reading with three teaching paragraphs covering the concept, practical reasoning, and design/application implications before the quiz.
+- Fixed the quiz submission dead end by implementing `checkAnswer`, per-question correctness feedback, next-question navigation, and a completion screen.
+- Kept the quiz compact and sequential so the reading remains the primary learning experience while still using multiple questions per module.
+- Preserved unlimited retakes, latest and highest scores, the 70% progression gate, override access without false completion, and persisted progress.
+- Added stable delegated module-card interaction and the missing toast helper so rerendering after reading or saving does not make cards unclickable.
+
+### Validation
+
+- Performed source-level checks for the new quiz handlers, all 11 teaching sections, progression conditions, score persistence, and override behavior.
+- Browser execution could not be performed because no browser/JavaScript runtime is available in the environment.
+
+### Changed files
+
+- `Agentic-Programming/app.js`
+- `Agentic-Programming/PROGRESS_LOG.md`
+
 ## 2026-12-03 — Initial build
 
 Implemented a dependency-free ECE 2310 learning platform in `Agentic-Programming` based on `DevelopmentDoc.md`.
