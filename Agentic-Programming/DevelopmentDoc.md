@@ -2,6 +2,7 @@
 
 ## Purpose
 Create a learning platform of the ECE 2310 class from CPP. A learning platform that tracks your progress, is fun, and looks neat. Enpahses on the platform being fun. Teach concepts about each module with an interactive quiz at the end, that only allows you to move forward if you get over a 70%. If needed give hints along the way. The quiz should also be able to be repeated an unlimited amount of times with maintaing your highest and latest score. The platform has to give you the same amount of skills, experience, as taking this class in person. It should make it so you can basically finish this platform and colleges should be able to reliably count it towards credits for this class.
+Update: This is a learning platform. The material must be taight befor it is quizzed
 
 ## Design
 Make it similiar to: teacher.dev, Neetcode, and 3b1B.
@@ -38,6 +39,8 @@ Chapter 8, 15, 16 u Interfaces or Purely Virtual(Week 11)
 Chapter 5, 19 u Object Oriented Programming Design Patterns, Templates
 (Week 12, 13)
 Chapter 19, 20 u Graphical User Interfaces (Week 15)
+
+Update: Have the student read a bit, maybe include some immages, or example code if it helps. Also allow for a override function where i can go threw all the quizzes without having to pass them first.
 
 ## 3 Agents
 Seperate some task within 3 seperat3 agents:
