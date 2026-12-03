@@ -1,9 +1,9 @@
-ECE 2310 Learning Platform
+# ECE 2310 Learning Platform
 
-Purpose
+## Purpose
 Create a learning platform of the ECE 2310 class from CPP. A learning platform that tracks your progress, is fun, and looks neat. Enpahses on the platform being fun. Teach concepts about each module with an interactive quiz at the end, that only allows you to move forward if you get over a 70%. If needed give hints along the way. The quiz should also be able to be repeated an unlimited amount of times with maintaing your highest and latest score. The platform has to give you the same amount of skills, experience, as taking this class in person. It should make it so you can basically finish this platform and colleges should be able to reliably count it towards credits for this class.
 
-Design
+## Design
 Make it similiar to: teacher.dev, Neetcode, and 3b1B.
 
 Use the course description to help guide you: This course applies class encapsulation, inheritance, polymorphism, object storage
@@ -39,8 +39,8 @@ Chapter 5, 19 u Object Oriented Programming Design Patterns, Templates
 (Week 12, 13)
 Chapter 19, 20 u Graphical User Interfaces (Week 15)
 
-3 Agents
-Seperate some task within 3 seperat agents:
+## 3 Agents
+Seperate some task within 3 seperat3 agents:
 The Developer Agent
 The Evaluator Agent
 The Tester Agent

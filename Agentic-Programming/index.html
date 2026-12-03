@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="ECE 2310 interactive object-oriented programming learning platform" />
+  <title>Orbit OOP · ECE 2310</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="evaluator-fixes.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Orbit OOP home"><span class="brand-mark">◎</span><span>orbit<span class="brand-accent">oop</span></span></a>
+      <nav class="top-actions" aria-label="App actions">
+        <span id="streakBadge" class="streak-badge">✦ 0 day streak</span>
+        <button id="resetButton" class="text-button" type="button">Reset progress</button>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero section-wrap">
+        <div class="hero-copy">
+          <p class="eyebrow">ECE 2310 · guided course path</p>
+          <h1>Build ideas that<br /><span>orbit together.</span></h1>
+          <p class="hero-lede">A hands-on route through C++ object-oriented programming—from your first variable to designs that can grow.</p>
+          <a class="primary-button" href="#roadmap">Continue learning <span>→</span></a>
+        </div>
+        <div class="orbit-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet planet-main">{ }</div><span class="satellite satellite-one">*</span><span class="satellite satellite-two">#</span><span class="satellite satellite-three">()</span></div>
+      </section>
+
+      <section class="progress-panel section-wrap" aria-labelledby="progressHeading">
+        <div class="section-heading"><div><p class="eyebrow">Your mission control</p><h2 id="progressHeading">Course progress</h2></div><strong id="progressPercent">0%</strong></div>
+        <div class="progress-track" aria-label="Course completion"><span id="progressBar"></span></div>
+        <div class="progress-stats"><span><b id="completedCount">0</b> / <span id="moduleCount">11</span> modules complete</span><span>Best score <b id="bestAverage">—</b></span><span>XP <b id="xpValue">0</b> / 1100</span></div>
+      </section>
+
+      <section id="roadmap" class="section-wrap roadmap-section" aria-labelledby="roadmapHeading">
+        <div class="section-heading"><div><p class="eyebrow">The curriculum</p><h2 id="roadmapHeading">Choose your next orbit</h2></div><p class="muted">Pass each quiz with 70% or more to unlock the next module.</p></div>
+        <div id="moduleGrid" class="module-grid"></div>
+      </section>
+
+      <section class="workspace section-wrap" aria-labelledby="workspaceHeading">
+        <div class="workspace-header"><div><p class="eyebrow">Lesson workspace</p><h2 id="workspaceHeading">Ready when you are</h2></div><span id="moduleStatus" class="status-pill">Locked path</span></div>
+        <div id="lessonView" class="lesson-view empty-state"><div class="empty-icon">✦</div><h3>Select an unlocked module</h3><p>Each orbit has a short concept briefing, a practical challenge, and a quiz with unlimited retakes.</p></div>
+      </section>
+    </main>
+    <footer class="footer section-wrap"><span>Orbit OOP · ECE 2310</span><span>Learn boldly. Debug kindly.</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

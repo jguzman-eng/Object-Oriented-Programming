@@ -1,0 +1,16 @@
+/* Evaluator correction: the original stylesheet contains a malformed `..answer`
+   selector. Keep the quiz controls usable without rewriting its minified line. */
+.answer {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  text-align: left;
+  color: #ecf0e8;
+  background: #26343a;
+  border: 1px solid #3a4b4f;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: .82rem;
+  transition: .15s;
+}
