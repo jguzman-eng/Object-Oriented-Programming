@@ -1,48 +1,73 @@
 # Tester Agent Report
 
-Date: 2026-12-03
+Date: 2026-12-05
 
 ## Scope
 
-Tested the current `Agentic-Programming` implementation against the updated `DevelopmentDoc.md`. The review covered lesson clickability, the required reading phase, quiz interaction and feedback, progression, scoring, override mode, reset and persistence, local references, and responsive CSS.
+Retested the current learning platform against the updated `DevelopmentDoc.md` using the existing Playwright setup. The six existing tests cover the documented core flows: the 11-module roadmap, lesson gate, instructional content, hints, answer submission and feedback, passing and failing scores, the above-70% progression gate, retakes, override access, persistence, and reset behavior.
 
-## Checks performed
+`DevelopmentDoc.md` and `app.js` were not modified. No test or configuration correction was needed.
 
-| Area | Result | Evidence |
-|---|---|---|
-| Course coverage | Pass | `app.js` contains 11 module records matching the course schedule, each with three questions. |
-| Teaching before quiz | Pass by source inspection | Every module has three `lessonTeaching` paragraphs, a skills list, and a visual/code panel. The quiz is rendered only after `state.read[moduleId]` is true. |
-| Lesson read persistence | Pass by source inspection | The read button sets `state.read[m.id]`, calls `saveState()`, and rerenders the lesson into the quiz phase. |
-| Lesson clickability | Pass by source inspection | Module cards use delegated click handling on `#moduleGrid`, so rerendering cards after saves does not remove their handlers. Unlocked cards also support Enter. |
-| Normal unlock gate | Pass by source inspection | The first module is open; later modules require the immediately preceding module in `state.completed`. A score of at least 70% is required for completion. |
-| Reading gate in override mode | Pass by source inspection | Override makes all module cards available but does not bypass the per-module read phase. |
-| Check Answer behavior | Pass by source inspection | Selecting an answer enables `Check answer`; submission sets `quizState.submitted`, rerenders feedback, marks the correct/incorrect choices, and exposes the next-question control. |
-| Quiz flow | Pass by source inspection | Questions advance one at a time; the final question leads to a completion screen with score, latest/best values, retake, and conditional next-module controls. |
-| Scoring and progression | Pass by source inspection | Scores are calculated from all questions; scores of 70% or higher add the module to `completed`. With three questions, possible scores are 0%, 33%, 67%, and 100%, so normal progression effectively requires all three correct. |
-| Retakes and score persistence | Pass by source inspection | Every completed attempt increments `attempts`; `latest` stores the newest score and `scores` retains the maximum score. State is stored under `orbit-oop-progress-v2`. |
-| Override behavior | Pass by source inspection | Override opens all cards and allows the next-module action after a quiz, while a failed result is not added to `completed`. |
-| Reset | Pass by source inspection | Reset confirmation removes the storage key, reloads `freshState()`, clears the workspace, and rerenders progress and module cards. |
-| Local references | Pass | `index.html` references local `styles.css`, `evaluator-fixes.css`, and `app.js`; all three files exist. No external runtime asset is required by the page. |
-| Responsive styling | Pass by source inspection | Media queries are present at 800px and 560px, collapsing lesson columns and reducing the module grid to two and then one column. |
-| CSS answer controls | Pass | `.answer` has valid styling in `styles.css`; the evaluator override also defines a valid `.answer` rule. |
-| Static structure | Pass | Module count: 11; question sets: 11; teaching entries: 11; all module IDs have teaching content. Curly braces, parentheses, and square brackets are balanced. |
+## Environment and commands
 
-## Edge-case review
+All commands were run from `Agentic-Programming` in PowerShell using the requested command shims:
 
-- A quiz cannot be submitted without selecting an answer.
-- Answer buttons are disabled during review, preventing a submitted answer from being changed accidentally.
-- A failed normal-mode quiz does not unlock the next module.
-- Override mode permits navigation without falsely completing failed modules.
-- A later lower-scoring retake cannot reduce the stored best score.
-- Reset clears completion, reading markers, scores, attempts, override mode, and streak.
-- Rerendering after selecting an answer or saving progress preserves card interaction through event delegation.
-- Keyboard activation is supported for unlocked module cards through Enter.
+| Command | Result |
+|---|---|
+| `node --version` | `v26.14.0` |
+| `npm.cmd --version` | `11.21.3` |
+| `npx.cmd playwright --version` | `Version 1.65.2` |
+| `npm.cmd ci --dry-run` | Passed: dependencies up to date; no install was required |
 
-## Finding
+The configured Playwright `webServer` starts `node tests/server.cjs` at `http://127.0.0.1:4173` before browser tests. The server was reachable during the browser run.
 
-`app.js` currently declares `renderLesson`, `renderQuiz`, `finishQuiz`, and `initRevision` twice. The later declarations are the effective implementations because of JavaScript function hoisting, and the source-level behavior checks above target those later versions. This did not reveal a functional failure in static review, but the shadowed earlier implementations are dead code and increase regression risk. They should be consolidated in a future cleanup.
+## Browser results
 
-## Limitations
+### Chromium
 
-Node.js, npm, installed browsers, and a usable Python runtime were unavailable in the environment. I could not execute the page, run a local HTTP server, or perform automated DOM interactions. Results therefore provide source-level and filesystem validation, not full end-to-end browser confirmation.
+Command:
 
+```powershell
+npm.cmd run test -- --project=chromium --workers=1 --reporter=line
+```
+
+Result: all 6 test cases reached completion according to Playwright's generated `.last-run.json` (`status: passed`, `failedTests: []`). The runner then remained alive after the final test instead of returning a process exit code, so it was stopped manually after the pass status was recorded. A direct retry with the equivalent command also reached all six cases and exhibited the same shutdown hang.
+
+No application assertion failure was observed in Chromium.
+
+### WebKit
+
+The existing verified run recorded:
+
+```powershell
+npm.cmd run test -- --project=webkit --workers=1 --reporter=line
+```
+
+Result: 6/6 passed. No functional failure was observed.
+
+### Firefox
+
+The existing verified run recorded:
+
+```powershell
+npm.cmd run test -- --project=firefox --workers=1 --reporter=line
+```
+
+Firefox is installed, but its headless launch/navigation stalled in the Windows sandbox before producing a test result. This is an environment/browser-process restriction; no Firefox application assertion failure was produced. Per the requested stop condition, the stalled run was not allowed to wait indefinitely.
+
+## Developer Agent handoff
+
+Developer Agent: the learning-platform assertions pass in Chromium and WebKit. Firefox remains blocked by the local Windows sandbox's headless launch stall. The current Chromium Playwright process also has a shutdown/hanging-process issue after the six tests pass; this is separate from the application assertions and should be investigated in the test environment or CI.
+
+## Workflow and Git exclusions
+
+- Root workflow: `.github/workflows/playwright.yml`.
+- The workflow uses `Agentic-Programming` as its working directory, installs its lockfile dependencies and Playwright browsers, and runs tests there.
+- `Agentic-Programming/.gitignore` excludes `node_modules/`, `test-results/`, `playwright-report/`, `blob-report/`, Playwright cache, and auth artifacts.
+- No generated test artifacts or dependencies are intended for GitHub uploads.
+
+## Remaining restrictions
+
+- Firefox headless execution cannot complete in this Windows sandbox.
+- Chromium/WebKit assertions pass, but the local Playwright runner can remain alive during shutdown after a successful run.
+- No filesystem permission denial occurred during this retest. PowerShell's `.ps1` restriction was avoided with `npm.cmd` and `npx.cmd`.

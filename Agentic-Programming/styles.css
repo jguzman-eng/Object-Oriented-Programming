@@ -8,6 +8,27 @@
 .lesson-layout { display:grid; grid-template-columns:1.1fr .9fr; gap:25px; }.lesson-intro { padding:23px; background:#fff; border:1px solid var(--line); border-radius:12px; }.lesson-intro h3 { margin:0 0 12px; font:600 1.65rem 'Space Grotesk'; }.lesson-intro p { color:var(--muted); line-height:1.62; }.concept-list { padding:0; margin:21px 0 0; list-style:none; }.concept-list li { padding:10px 0 10px 24px; border-top:1px solid #edf0ea; position:relative; color:#405158; font-size:.88rem; }.concept-list li::before { content:'✦'; position:absolute; left:0; color:var(--orange); }.quiz-card { padding:23px; color:#fff; background:var(--ink); border-radius:12px; }.quiz-card h3 { margin:0 0 5px; font:600 1.25rem 'Space Grotesk'; }.quiz-meta { color:#b8c4c4; font:500 .68rem 'DM Mono'; }.question { margin:24px 0 17px; font-weight:600; line-height:1.45; }.answer { display:block; width:100%; padding:12px; margin:8px 0; text-align:left; color:#ecf0e8; background:#26343a; border:1px solid #3a4b4f; border-radius:7px; cursor:pointer; font-size:.82rem; transition:.15s; }.answer:hover { border-color:var(--green); }.answer.selected { border-color:var(--green); background:#344b38; }.answer.correct { border-color:var(--green); background:#315638; }.answer.incorrect { border-color:var(--orange); background:#58392f; }.quiz-controls { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-top:17px; }.quiz-button { padding:10px 13px; color:var(--ink); border:0; border-radius:6px; background:var(--green); font-weight:700; cursor:pointer; }.quiz-button:disabled { opacity:.45; cursor:not-allowed; }.hint-button { padding:0; color:#d0eaa5; background:none; border:0; cursor:pointer; font-size:.75rem; }.hint { margin-top:14px; padding:10px; color:#d6e7be; background:#293b32; border-radius:6px; font-size:.75rem; line-height:1.45; }.result { margin-top:16px; padding:12px; border-radius:7px; background:#27383b; font-size:.8rem; line-height:1.45; }.result.pass { color:#d8f5a6; }.result.fail { color:#ffd0bc; }.next-button { margin-top:12px; width:100%; }.footer { display:flex; justify-content:space-between; padding:21px 0 30px; color:#84918d; border-top:1px solid var(--line); font:500 .68rem 'DM Mono'; }.toast { position:fixed; right:22px; bottom:22px; z-index:4; padding:13px 16px; color:#fff; background:var(--ink); border-radius:8px; box-shadow:var(--shadow); transform:translateY(120px); transition:.25s; font-size:.82rem; }.toast.show { transform:translateY(0); }
 @media (max-width:800px) { .orbit-art { opacity:.3; right:-100px; }.hero-copy { padding-right:15px; }.module-grid { grid-template-columns:repeat(2,1fr); }.lesson-layout { grid-template-columns:1fr; }.progress-stats { flex-wrap:wrap; gap:8px 20px; } }
 @media (max-width:560px) { .section-wrap,.topbar { width:calc(100% - 28px); }.topbar { height:64px; }.text-button { display:none; }.hero { min-height:440px; }.hero h1 { font-size:3.4rem; }.orbit-art { top:130px; left:50px; transform:scale(.7); transform-origin:top left; }.module-grid { grid-template-columns:1fr; }.roadmap-section { padding:60px 0; }.progress-panel,.workspace { padding:19px; }.footer { display:block; line-height:2; } }
+
+/* Developer revision: deeper reading, practical labs, and accessible secondary actions. */
+.lesson-side { display:grid; gap:16px; align-content:start; }
+.lesson-intro h4 { margin:22px 0 6px; color:#55702b; font:600 .93rem 'Space Grotesk'; }
+.lesson-intro h4:first-of-type { margin-top:18px; }
+.lesson-intro .concept-list { margin-top:10px; }
+.secondary-button { padding:9px 12px; color:var(--ink); background:#edf4df; border:1px solid #bfd696; border-radius:6px; font-weight:700; cursor:pointer; }
+.secondary-button:hover { background:var(--green); }
+.secondary-button:disabled { opacity:.5; cursor:not-allowed; }
+.practice-card { padding:19px; color:var(--ink); background:#f8fbf0; border:1px solid #d5e4c4; border-radius:12px; }
+.practice-card h4 { margin:0 0 13px; font:600 1rem/1.35 'Space Grotesk'; }
+.practice-code { overflow:auto; margin:0 0 12px; padding:12px; color:#d9f2b0; background:#202f33; border-radius:8px; font:500 .7rem/1.5 'DM Mono'; }
+.practice-options { display:grid; gap:7px; }
+.practice-option { padding:9px 10px; color:#405158; background:#fff; border:1px solid #d8e2d1; border-radius:7px; text-align:left; cursor:pointer; font-size:.77rem; line-height:1.35; }
+.practice-option:hover,.practice-option.selected { border-color:#87b94b; background:#edf7df; }
+.practice-card .secondary-button { margin-top:12px; }
+.practice-result { margin-top:11px; color:var(--muted); font-size:.75rem; line-height:1.45; }
+.practice-result.solved { color:#55772b; }
+.practice-result.needs-review { color:#a05f3c; }
+.completion-card .secondary-button { display:block; width:100%; margin-top:12px; }
+@media (max-width:800px) { .lesson-side { grid-template-columns:1fr; } }
 /* Base answer-button styling; retained separately to guard against selector regressions. */
 .answer { display:block; width:100%; padding:12px; margin:8px 0; text-align:left; color:#ecf0e8; background:#26343a; border:1px solid #3a4b4f; border-radius:7px; cursor:pointer; font-size:.82rem; transition:.15s; }
 

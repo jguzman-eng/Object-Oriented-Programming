@@ -1,0 +1,9 @@
+# Node and Playwright dependencies
+Agentic-Programming/node_modules/
+
+# Generated browser-test output
+Agentic-Programming/test-results/
+Agentic-Programming/playwright-report/
+Agentic-Programming/blob-report/
+Agentic-Programming/playwright/.cache/
+Agentic-Programming/playwright/.auth/

@@ -1,17 +1,53 @@
 # ECE 2310 Learning Platform
 
 ## Purpose
-Create a learning platform of the ECE 2310 class from CPP. A learning platform that tracks your progress, is fun, and looks neat. Enpahses on the platform being fun. Teach concepts about each module with an interactive quiz at the end, that only allows you to move forward if you get over a 70%. If needed give hints along the way. The quiz should also be able to be repeated an unlimited amount of times with maintaing your highest and latest score. The platform has to give you the same amount of skills, experience, as taking this class in person. It should make it so you can basically finish this platform and colleges should be able to reliably count it towards credits for this class.
-Update: This is a learning platform. The material must be taight befor it is quizzed
+### Project Description
 
-## Design
-Make it similiar to: teacher.dev, Neetcode, and 3b1B.
+Create an interactive learning platform based on the ECE 2310 Object-Oriented Programming course at Cal Poly Pomona.
 
+The primary purpose of the platform is to provide an independent learning experience comparable in scope and rigor to taking ECE 2310 in person. The secondary purpose is to serve as a supplemental resource for students who wish to review individual course concepts.
+
+The target audience consists of students who have completed the prerequisites for ECE 2310.
+
+The platform should be fun, visually appealing, interactive, and capable of tracking student progress.
+
+The emphasis must be on teaching the material rather than simply assessing the student's existing knowledge. Students should be able to understand and practically apply all concepts outlined in the course's student learning outcomes.
+
+Each module shall include comprehensive instructional material followed by an interactive assessment. Students must score above 70% to progress to the next module. Assessments shall provide optional hints, allow unlimited retakes, and maintain both the student's highest and latest scores.
+
+### Examples and References
+teacher.dev, Potential inspiration: interactive programming lessons and hands-on learning.
+NeetCode, Potential inspiration: structured curriculum, learning roadmaps and programming exercises.
+3Blue1Brown, Potential inspiration: visual explanations, animations and developing conceptual intuition.
+
+## Design 
+### Inputs and Expected Outputs
+Inputs from user should consist of clicking into each module, being able to click the override button, click through the lessons, click on the multiple choice questions' answers, click on the hint button to drop down, click on the submit button after finshing answering the quiz
+
+### Constraints
+- The educational material must align with the ECE 2310 course description, learning outcomes, and course schedule.
+- All assessed concepts must be taught before they are assessed.
+- Students must score above 70% on a module assessment to unlock the next module.
+- Students must be allowed unlimited assessment attempts.
+- Both the highest and latest assessment scores must be maintained.
+- Previously completed material must remain accessible.
+- An override mode must be available to bypass progression restrictions for testing and review purposes.
+
+### Failure Conditions
+- Educational content is factually incorrect.
+- Instructional material only summarizes concepts rather than adequately teaching them.
+- Students encounter assessment questions on material that has not been taught.
+- Students cannot revisit completed lessons.
+- Interactive elements fail to perform their intended functions.
+- Student progress or assessment scores are lost unexpectedly.
+- Module progression restrictions do not operate as intended.
+
+### Course Description
 Use the course description to help guide you: This course applies class encapsulation, inheritance, polymorphism, object storage
 management, and exception handling. Additionally, it goes over program debugging, software reuse and
 object-oriented programming. 
 
-Additionally use the Objectives and Student Learning Outcomes: 
+### Student Learning Outcomes
 1. Apply C++/C# features including inline functions and reference parameters to create reliable code
 and be able to use scope rules to control the visibility of a variable in a program.
 2. Transform a recursive definition into a recursion function and be able to express a generic computation
@@ -21,26 +57,37 @@ decoupling between classes
 4. Design class(es) that model real world objects given a set of constraints and evaluate design tradeoffs
 5. Operate under SOLID principles of Object Oriented Programming
 More additional info are the recommended class textbooks use them as your primary sources: 
+
+### Recommended Textbooks
 P. Deitel and H. Deitel, “C++ How to Program: Late Objects Version,” (7th Edition), Prentice-
 Hall/Pearson Education, 2011. ISBN-13: 978-0-13-216541-9
-• J. Sharp Microsoft Visual C# Step by Step (10th Edition), Microsoft Press, 2022
 
-Also keep in mind the tentative course schedule:
-Chapter 1, 2 u Intro to C++ (Week 1)
-Chapter 3, 4 u Control Flow (Week 2)
-Chapter 5 u Functions (Week 2)
-Chapter 7 u Pointers (Week 3)
-Chapter 6 u Arrays and Vectors (Week 4)
-Chapter 9, 10 u Classes (Week 5)
-Chapter 11, 12 u Composition and Association Class Relationships (Week
+J. Sharp Microsoft Visual C# Step by Step (10th Edition), Microsoft Press, 2022
+
+### Course Schedule
+The following tentative course schedule shall guide the organization and sequencing of the learning platform's educational content.
+
+Module 1: Chapter 1, 2 Intro to C++ (Week 1)
+Module 2: Chapter 3, 4 Control Flow (Week 2)
+Module 3: Chapter 5 Functions (Week 2)
+Module 4: Chapter 7 Pointers (Week 3)
+Module 5: Chapter 6 Arrays and Vectors (Week 4)
+Module 6: Chapter 9, 10 Classes (Week 5)
+Module 7: Chapter 11, 12 omposition and Association Class Relationships (Week
 6, 8)
-Chapter 13, 14 u Inheritance and Polymorphism (Week 9, 10)
-Chapter 8, 15, 16 u Interfaces or Purely Virtual(Week 11)
-Chapter 5, 19 u Object Oriented Programming Design Patterns, Templates
+Module 8: Chapter 13, 14 Inheritance and Polymorphism (Week 9, 10)
+Module 9: Chapter 8, 15, 16 Interfaces or Purely Virtual(Week 11)
+Module 10: Chapter 5, 19 Object Oriented Programming Design Patterns, Templates
 (Week 12, 13)
-Chapter 19, 20 u Graphical User Interfaces (Week 15)
+Module 11: Chapter 19, 20 Graphical User Interfaces (Week 15)
 
-Update: Have the student read a bit, maybe include some immages, or example code if it helps. Also allow for a override function where i can go threw all the quizzes without having to pass them first.
+### Prioritis and Expected Behaivior
+- Educational Accuracy
+- Depth of instruction
+- Practical programing experience
+- Student engagement and fun
+- Functional reliability
+- Visual appearance
 
 ## 3 Agents
 Seperate some task within 3 seperat3 agents:
@@ -53,10 +100,3 @@ The main purpose of the developer agent is to well develop the learning platform
 The main purpose of the evaluator agent is to verify the changes to the code made by the developer agent and make sure they are what the developer desires and follows the purpose in DevelopmentDoc.md
 
 The main purpose of the tester agent is to run the program and evaluate it to ensure ut runs as it is intended based on DevelopmentDoc.md. It needs that the program runs consistently smoothly and make sure there are no edge cases that can break it.
-
-## Problems that have shown up and need fixing.
-Fix these issues
-Once the lesson is read it no longer allows you to click on that box.
-The check answer button for the quiz no longer does anything.
-The amount of information before the quiz is lackluster. You have to go significantly more in depth. The quiz should be a smaller part of it with multiple questions for each topic.
-
