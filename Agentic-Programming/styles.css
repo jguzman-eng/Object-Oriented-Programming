@@ -29,6 +29,7 @@
 .practice-result.needs-review { color:#a05f3c; }
 .completion-card .secondary-button { display:block; width:100%; margin-top:12px; }
 @media (max-width:800px) { .lesson-side { grid-template-columns:1fr; } }
+.module-card:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible { outline:3px solid var(--orange); outline-offset:3px; }
 /* Base answer-button styling; retained separately to guard against selector regressions. */
 .answer { display:block; width:100%; padding:12px; margin:8px 0; text-align:left; color:#ecf0e8; background:#26343a; border:1px solid #3a4b4f; border-radius:7px; cursor:pointer; font-size:.82rem; transition:.15s; }
 

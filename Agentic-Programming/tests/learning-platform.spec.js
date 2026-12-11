@@ -10,13 +10,15 @@ async function resetProgress(page) {
 
 async function openFirstModule(page) {
   await page.getByRole('article', { name: firstModule }).click();
-  await expect(page.getByRole('button', { name: /read this lesson/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /practical lab/i })).toBeVisible();
 }
 
 async function startFirstQuiz(page) {
   await openFirstModule(page);
   await expect(page.locator('.lesson-intro > p')).toHaveCount(4);
   await expect(page.locator('.lesson-visual')).toBeVisible();
+  await page.locator('.practice-option').nth(1).click();
+  await page.getByRole('button', { name: 'Check lab choice' }).click();
   await page.getByRole('button', { name: /read this lesson/i }).click();
   await expect(page.getByText('QUIZ 1 OF 3')).toBeVisible();
 }
@@ -49,6 +51,9 @@ test('requires the lesson reading before enabling quiz work', async ({ page }) =
 
   await expect(page.getByText('Required step:')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Check answer' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /practical lab/i })).toBeDisabled();
+  await page.locator('.practice-option').nth(1).click();
+  await page.getByRole('button', { name: 'Check lab choice' }).click();
   await page.getByRole('button', { name: /read this lesson/i }).click();
 
   await expect(page.getByText('QUIZ 1 OF 3')).toBeVisible();
@@ -102,7 +107,7 @@ test('override mode opens every module but preserves the reading gate', async ({
   await expect(page.locator('.module-card.locked')).toHaveCount(0);
 
   await page.getByRole('article', { name: /Interface Universe/ }).click();
-  await expect(page.getByRole('button', { name: /read this lesson/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /practical lab/i })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Check answer' })).toHaveCount(0);
 });
 

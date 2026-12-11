@@ -1,5 +1,59 @@
 # Tester Agent Report
 
+## 2026-12-10 — Playwright failure investigation
+
+### Scope and restriction
+
+Investigated the six existing Chromium failures using the current Playwright configuration, tests, HTML report, and `test-results` artifacts. No tests, Playwright configuration, or application files were modified. Tests were not weakened.
+
+### Commands and results
+
+Executed from `Agentic-Programming`:
+
+```powershell
+node --version                         # v26.14.0
+npm.cmd --version                      # 11.21.3
+npx.cmd playwright --version           # Version 1.65.2
+npm.cmd run test -- --project=chromium --workers=1 --reporter=line
+```
+
+The run discovered 6 tests and reproduced 6 failures. Playwright printed each failure and then remained alive during shutdown; it was stopped with Ctrl+C after all six results were emitted. The generated artifacts were present in `playwright-report/` and `test-results/`, including an `.last-run.json` and per-test `error-context.md` files. No traces were produced because the configuration uses `trace: 'on-first-retry'` and retries are disabled outside CI.
+
+### Root cause
+
+The tests use selectors such as:
+
+```js
+page.getByRole('article', { name: 'C++ Launchpad' })
+```
+
+and:
+
+```js
+page.getByRole('article', { name: /Interface Universe/ })
+```
+
+However, `app.js` renders each roadmap card as:
+
+```html
+<article class="module-card" role="button" ... aria-label="C++ Launchpad">
+```
+
+Playwright's accessibility snapshot confirms the element is exposed as `button "C++ Launchpad"`, not `article "C++ Launchpad"`. The explicit `role="button"` overrides the native article semantics. Therefore the locators cannot resolve, regardless of card lock state or application behavior.
+
+### Exact failure breakdown
+
+1. **loads the course roadmap with only the first module unlocked** — line 44: `getByRole('article', { name: firstModule })` resolves no element; assertion reports `element(s) not found` while checking `not.toHaveClass(/locked/)`.
+2. **requires the lesson reading before enabling quiz work** — line 12 in `openFirstModule`; click waits 30 seconds for the nonexistent `article` locator and times out.
+3. **checks answers, gives feedback, and records a passing completion** — line 12 in `openFirstModule`; same 30-second locator timeout before the quiz starts.
+4. **reports a failing attempt without unlocking the next module and supports retakes** — line 12 in `openFirstModule`; same 30-second locator timeout before the quiz starts.
+5. **override mode opens every module but preserves the reading gate** — line 109; `getByRole('article', { name: /Interface Universe/ })` waits 30 seconds and times out. The snapshot exposes `button "Interface Universe"`.
+6. **persists progress and reset clears the stored course state** — line 12 in `openFirstModule`; same 30-second locator timeout before the quiz starts.
+
+### Diagnostic conclusion
+
+This is a test/application accessibility-contract mismatch, not six independent functional failures. The application intentionally added `role="button"` to make module cards keyboard-operable, while the existing tests still expect the previous `article` role. The developer should reconcile the selector contract with `DevelopmentDoc.md` and preserve keyboard accessibility. The tests themselves should remain unchanged during this investigation.
+
 Date: 2026-12-05
 
 ## Scope

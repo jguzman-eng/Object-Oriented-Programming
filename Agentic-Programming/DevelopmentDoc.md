@@ -15,6 +15,8 @@ The emphasis must be on teaching the material rather than simply assessing the s
 
 Each module shall include comprehensive instructional material followed by an interactive assessment. Students must score above 70% to progress to the next module. Assessments shall provide optional hints, allow unlimited retakes, and maintain both the student's highest and latest scores.
 
+The modules should consist of multiple slide that cover all the topics about each module in depth. The information should make the reading of the textbook/s unecessary and be no need for any external follow up research. It should consist of various coding practices throughout the lesson. I repeat. The lesson should cover EVERYTHING necessary about the topic without a need for any external learning or use of the textbook. It is better to make the lesson too long than too short. An example is that it should have a similiar amount of material that would be covered in the actual class within the same time frame. Look at the course schdule section for reference. It is rougly a week's time of lesson for each lesson with two class sessions a week, consisting of around 75 minutes each session. The PRIMARY PURPOSE of this software is to teach, not to test. The testing is to reinforce the teaching.
+
 ### Examples and References
 teacher.dev, Potential inspiration: interactive programming lessons and hands-on learning.
 NeetCode, Potential inspiration: structured curriculum, learning roadmaps and programming exercises.
@@ -58,6 +60,9 @@ decoupling between classes
 5. Operate under SOLID principles of Object Oriented Programming
 More additional info are the recommended class textbooks use them as your primary sources: 
 
+### Design
+Make the theme black and orange. With any symbols/design that are about in the computer science or computer engineering realm. Avoid any designs that might look like another realm of science such as chemistry.
+
 ### Recommended Textbooks
 P. Deitel and H. Deitel, “C++ How to Program: Late Objects Version,” (7th Edition), Prentice-
 Hall/Pearson Education, 2011. ISBN-13: 978-0-13-216541-9
@@ -100,3 +105,5 @@ The main purpose of the developer agent is to well develop the learning platform
 The main purpose of the evaluator agent is to verify the changes to the code made by the developer agent and make sure they are what the developer desires and follows the purpose in DevelopmentDoc.md
 
 The main purpose of the tester agent is to run the program and evaluate it to ensure ut runs as it is intended based on DevelopmentDoc.md. It needs that the program runs consistently smoothly and make sure there are no edge cases that can break it.
+
+Each agent should have their own log file to show what it is they did.

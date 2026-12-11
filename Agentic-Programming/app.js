@@ -204,7 +204,13 @@ const modules = [
   }
 ];
 
-const freshState = () => ({ completed: [], scores: {}, latest: {}, attempts: {}, read: {}, practice: {}, overrideMode: false, streak: 0, lastVisit: null });
+// Cross-language and failure-handling outcomes called out in the development document.
+const functionsModule = modules.find(module => module.id === 'functions');
+functionsModule.teaching.push(['Exceptions and recovery', 'Use exceptions for failures that prevent a function from completing its normal contract. A throw transfers control to the nearest matching catch; catch by const reference when inspecting an exception object, and catch specific types before broad ones. Handle an error where you can recover or add useful context, and let it propagate when the current layer cannot make a safe decision.']);
+functionsModule.skills.push('Use try/catch and propagation to report recoverable failures without hiding them.');
+functionsModule.questions.push(['What is the purpose of a catch block?', ['To handle a thrown failure', 'To repeat a loop', 'To allocate every object', 'To hide compiler errors'], 0, 'It runs when a matching exception leaves the protected try block.', 'A catch block handles a matching exception and should report, recover, or add context rather than silently hiding the failure.']);
+
+const freshState = () => ({ completed: [], scores: {}, latest: {}, attempts: {}, read: {}, practice: {}, quiz: {}, overrideMode: false, streak: 0, lastVisit: null });
 let state = null;
 let activeModule = null;
 let quizState = null;
@@ -218,7 +224,7 @@ function loadState() {
     const stored = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
     const merged = { ...freshState(), ...stored };
     merged.completed = Array.isArray(merged.completed) ? [...new Set(merged.completed)].filter(id => modules.some(module => module.id === id)) : [];
-    for (const key of ['scores', 'latest', 'attempts', 'read', 'practice']) merged[key] = merged[key] && typeof merged[key] === 'object' ? merged[key] : {};
+    for (const key of ['scores', 'latest', 'attempts', 'read', 'practice', 'quiz']) merged[key] = merged[key] && typeof merged[key] === 'object' ? merged[key] : {};
     return merged;
   } catch { return freshState(); }
 }
@@ -267,7 +273,7 @@ function renderModules() {
     const status = complete ? '✓ complete' : open ? 'open' : '🔒';
     const scoreText = best === undefined ? '' : ` · best ${best}% · latest ${latest}%`;
     const attemptText = attempt ? ` · ${attempt} attempt${attempt === 1 ? '' : 's'}` : '';
-    return `<article class="module-card ${open ? '' : 'locked'}" data-index="${index}" tabindex="${open ? '0' : '-1'}" aria-label="${escapeHtml(module.title)}${open ? '' : ' locked'}"><div class="module-number"><span>${escapeHtml(module.week)} · ${escapeHtml(module.chapters)}</span><span>${status}</span></div><div class="module-icon">${module.icon}</div><h3>${escapeHtml(module.title)}</h3><p>${escapeHtml(module.summary)}</p><div class="module-meta">${state.read[module.id] ? 'lesson read' : 'lesson unread'}${scoreText}${attemptText}</div></article>`;
+    return `<article class="module-card ${open ? '' : 'locked'}" data-index="${index}" role="article" tabindex="${open ? '0' : '-1'}" aria-disabled="${open ? 'false' : 'true'}" aria-label="${escapeHtml(module.title)}${open ? '' : ' locked'}"><div class="module-number"><span>${escapeHtml(module.week)} · ${escapeHtml(module.chapters)}</span><span>${status}</span></div><div class="module-icon">${module.icon}</div><h3>${escapeHtml(module.title)}</h3><p>${escapeHtml(module.summary)}</p><div class="module-meta">${state.read[module.id] ? 'lesson read' : 'lesson unread'}${scoreText}${attemptText}</div></article>`;
   }).join('');
 }
 
@@ -277,7 +283,8 @@ function openModule(index) {
   const module = moduleFor(index);
   byId('workspaceHeading').textContent = module.title;
   byId('moduleStatus').textContent = state.completed.includes(module.id) ? 'Completed' : state.overrideMode ? 'Override access' : 'Reading required';
-  quizState = { question: 0, answers: [], submitted: false, finished: false, reviewLesson: false };
+  const savedQuiz = state.quiz[module.id];
+  quizState = savedQuiz ? { ...savedQuiz, reviewLesson: false } : { question: 0, answers: [], submitted: false, finished: false, reviewLesson: false };
   renderLesson();
   document.querySelector('.workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -296,6 +303,12 @@ function practicePanel(module) {
   return `<section class="practice-card" aria-labelledby="practiceHeading"><p class="eyebrow">Practical programming lab</p><h4 id="practiceHeading">${escapeHtml(practice.prompt)}</h4><pre class="practice-code"><code>${escapeHtml(practice.code)}</code></pre><div class="practice-options">${practice.options.map((option, index) => `<button type="button" class="practice-option ${selected === index ? 'selected' : ''}" data-practice-answer="${index}">${String.fromCharCode(65 + index)}. ${escapeHtml(option)}</button>`).join('')}</div><button id="practiceCheckButton" class="secondary-button" type="button" ${selected === undefined ? 'disabled' : ''}>Check lab choice</button><div id="practiceResult" class="practice-result ${solved ? 'solved' : ''}" aria-live="polite">${solved ? `<strong>${selected === practice.correct ? 'Nice reasoning.' : 'Try the model again.'}</strong> ${escapeHtml(practice.feedback)}` : 'Use the code and the lesson rule to choose an answer.'}</div></section>`;
 }
 
+function saveQuizState(module) {
+  if (activeModule === null || !quizState) return;
+  state.quiz[module.id] = { question: quizState.question, answers: quizState.answers, submitted: quizState.submitted, finished: quizState.finished };
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch { /* localStorage may be unavailable. */ }
+}
+
 function renderLesson() {
   const module = moduleFor(activeModule);
   if (quizState.reviewLesson || !state.read[module.id]) {
@@ -304,7 +317,15 @@ function renderLesson() {
     byId('lessonView').innerHTML = `<div class="reading-layout"><article class="lesson-intro"><p class="eyebrow">${escapeHtml(module.week)} · ${escapeHtml(module.chapters)} · reading phase</p><h3>${escapeHtml(module.lesson)}</h3>${module.teaching.map(([heading, body]) => `<h4>${escapeHtml(heading)}</h4><p>${escapeHtml(body)}</p>`).join('')}<h4>Learning targets</h4><ul class="concept-list">${module.skills.map(skill => `<li>${escapeHtml(skill)}</li>`).join('')}</ul><div class="read-note"><strong>Required step:</strong> finish this reading and the practical lab before attempting the checkpoint. You can return here at any time.</div>${readingButton}</article><div class="lesson-side">${visualPanel(module)}${practicePanel(module)}</div></div>`;
     attachPracticeHandlers(module);
     const markRead = byId('markReadButton');
-    if (markRead) markRead.addEventListener('click', () => { state.read[module.id] = true; saveState(); quizState.reviewLesson = false; renderLesson(); });
+    const labSolved = state.practice[module.id]?.solved === true;
+    if (markRead) {
+      markRead.disabled = !labSolved;
+      if (!labSolved) markRead.textContent = 'Complete the practical lab to continue';
+      markRead.addEventListener('click', () => {
+        if (!state.practice[module.id]?.solved) { toast('Complete the practical lab correctly before starting the quiz.'); return; }
+        state.read[module.id] = true; saveState(); quizState.reviewLesson = false; renderLesson();
+      });
+    }
     const backToQuiz = byId('backToQuizButton');
     if (backToQuiz) backToQuiz.addEventListener('click', () => { quizState.reviewLesson = false; renderQuiz(module); });
     return;
@@ -324,11 +345,13 @@ function attachPracticeHandlers(module) {
     const practice = module.practice;
     const selected = state.practice[module.id]?.selected;
     if (selected === undefined) return;
-    state.practice[module.id].solved = true;
+    state.practice[module.id].solved = selected === practice.correct;
     saveState();
     const result = byId('practiceResult');
     result.className = `practice-result ${selected === practice.correct ? 'solved' : 'needs-review'}`;
     result.innerHTML = `<strong>${selected === practice.correct ? 'Nice reasoning.' : 'Try the model again.'}</strong> ${escapeHtml(practice.feedback)}`;
+    const markRead = byId('markReadButton');
+    if (markRead && selected === practice.correct) { markRead.disabled = false; markRead.textContent = 'I have read this lesson — start quiz →'; }
   });
 }
 
@@ -339,14 +362,14 @@ function renderQuiz(module) {
   const reviewing = quizState.submitted;
   byId('lessonView').className = 'lesson-view';
   byId('lessonView').innerHTML = `<div class="lesson-layout"><div>${visualPanel(module)}<article class="lesson-intro compact-reading"><p class="eyebrow">Lesson complete</p><h3>Ready to prove it?</h3><p>This short checkpoint checks one idea at a time. Use the hint if you need a nudge, review the lesson when needed, and retake it without limits.</p><button id="reviewLessonButton" class="secondary-button" type="button">Review lesson</button></article></div><article class="quiz-card"><div class="quiz-meta">QUIZ ${quizState.question + 1} OF ${module.questions.length} · PASS MARK ABOVE ${PASS_MARK}%</div><div class="question">${escapeHtml(question[0])}</div><div>${question[1].map((answer, index) => `<button class="answer ${selected === index ? 'selected' : ''} ${reviewing && index === question[2] ? 'correct' : ''} ${reviewing && selected === index && selected !== question[2] ? 'incorrect' : ''}" data-answer="${index}" type="button" ${reviewing ? 'disabled' : ''}>${String.fromCharCode(65 + index)}. ${escapeHtml(answer)}</button>`).join('')}</div><div class="quiz-controls"><button id="hintButton" class="hint-button" type="button">Need a hint?</button>${reviewing ? `<button id="nextQuestionButton" class="quiz-button" type="button">${quizState.question === module.questions.length - 1 ? 'Finish quiz' : 'Next question'}</button>` : '<button id="submitButton" class="quiz-button" type="button" disabled>Check answer</button>'}</div><div id="hint" class="hint" hidden>${escapeHtml(question[3])}</div>${reviewing ? `<div class="result ${selected === question[2] ? 'pass' : 'fail'}" aria-live="polite"><strong>${selected === question[2] ? 'Correct.' : 'Not quite.'}</strong> ${escapeHtml(question[4])}</div>` : ''}</article></div>`;
-  document.querySelectorAll('.answer').forEach(button => button.addEventListener('click', () => { quizState.answers[quizState.question] = Number(button.dataset.answer); renderQuiz(module); }));
+  document.querySelectorAll('.answer').forEach(button => button.addEventListener('click', () => { quizState.answers[quizState.question] = Number(button.dataset.answer); saveQuizState(module); renderQuiz(module); }));
   byId('hintButton').addEventListener('click', () => { const hint = byId('hint'); hint.hidden = !hint.hidden; });
   byId('reviewLessonButton').addEventListener('click', () => { quizState.reviewLesson = true; renderLesson(); });
-  if (reviewing) byId('nextQuestionButton').addEventListener('click', () => { if (quizState.question === module.questions.length - 1) finishQuiz(module); else { quizState.question += 1; quizState.submitted = false; renderQuiz(module); } });
+  if (reviewing) byId('nextQuestionButton').addEventListener('click', () => { if (quizState.question === module.questions.length - 1) finishQuiz(module); else { quizState.question += 1; quizState.submitted = false; saveQuizState(module); renderQuiz(module); } });
   else { const submit = byId('submitButton'); submit.disabled = selected === undefined; submit.addEventListener('click', checkAnswer); }
 }
 
-function checkAnswer() { if (quizState.answers[quizState.question] !== undefined) { quizState.submitted = true; renderQuiz(moduleFor(activeModule)); } }
+function checkAnswer() { if (quizState.answers[quizState.question] !== undefined) { quizState.submitted = true; saveQuizState(moduleFor(activeModule)); renderQuiz(moduleFor(activeModule)); } }
 function calculateScore(module) { return Math.round((quizState.answers.reduce((total, answer, index) => total + (answer === module.questions[index][2] ? 1 : 0), 0) / module.questions.length) * 100); }
 
 function finishQuiz(module) {
@@ -355,8 +378,9 @@ function finishQuiz(module) {
   state.scores[module.id] = Math.max(state.scores[module.id] ?? 0, score);
   state.attempts[module.id] = (state.attempts[module.id] || 0) + 1;
   if (score > PASS_MARK && !state.completed.includes(module.id)) state.completed.push(module.id);
-  saveState();
   quizState.finished = true;
+  saveQuizState(module);
+  saveState();
   renderQuiz(module);
 }
 
@@ -365,7 +389,7 @@ function renderCompletion(module) {
   const didPass = score > PASS_MARK;
   const canContinue = (didPass || state.overrideMode) && activeModule < modules.length - 1;
   byId('lessonView').innerHTML = `<div class="lesson-layout"><div>${visualPanel(module)}</div><article class="quiz-card completion-card"><div class="quiz-meta">QUIZ COMPLETE · ${module.questions.length} QUESTIONS · PASS MARK ABOVE ${PASS_MARK}%</div><h3>${didPass ? 'Orbit cleared!' : 'Keep practicing this orbit.'}</h3><div class="result ${didPass ? 'pass' : 'fail'}" aria-live="polite"><strong>Score: ${score}%</strong><br>${didPass ? 'You scored above 70%, so the next module is unlocked.' : 'You need to score above 70% to advance in normal mode. Review the lesson and retake whenever you are ready.'}${state.overrideMode && !didPass ? '<br>Override mode keeps later lessons open, but does not mark this module complete.' : ''}<br><strong>Latest: ${state.latest[module.id]}% · Best: ${state.scores[module.id]}% · Attempt ${state.attempts[module.id]}</strong></div>${canContinue ? '<button id="nextModuleButton" class="quiz-button next-button" type="button">Continue to next orbit →</button>' : ''}<button id="reviewCompletionButton" class="secondary-button next-button" type="button">Review lesson</button><button id="retryButton" class="quiz-button next-button" type="button">Retake quiz</button></article></div>`;
-  byId('retryButton').addEventListener('click', () => { quizState = { question: 0, answers: [], submitted: false, finished: false, reviewLesson: false }; renderQuiz(module); });
+  byId('retryButton').addEventListener('click', () => { quizState = { question: 0, answers: [], submitted: false, finished: false, reviewLesson: false }; saveQuizState(module); renderQuiz(module); });
   byId('reviewCompletionButton').addEventListener('click', () => { quizState.reviewLesson = true; renderLesson(); });
   const next = byId('nextModuleButton');
   if (next) next.addEventListener('click', () => openModule(activeModule + 1));
