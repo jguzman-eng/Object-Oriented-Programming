@@ -3,7 +3,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const port = Number(process.env.PORT || 4173);
 const mimeTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -12,7 +11,7 @@ const mimeTypes = {
   '.svg': 'image/svg+xml',
 };
 
-const server = http.createServer((request, response) => {
+function serveFile(request, response) {
   const requestPath = decodeURIComponent((request.url || '/').split('?')[0]);
   const relativePath = requestPath === '/' ? '/index.html' : requestPath;
   const filePath = path.resolve(root, `.${relativePath}`);
@@ -36,16 +35,35 @@ const server = http.createServer((request, response) => {
     });
     response.end(content);
   });
-});
-
-function shutdown() {
-  server.close();
-  process.exit(0);
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+async function startServer(port) {
+  const server = http.createServer(serveFile);
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', resolve);
+  });
+  return server;
+}
 
-server.listen(port, '127.0.0.1', () => {
-  console.log(`Agentic-Programming test server listening on http://127.0.0.1:${port}`);
-});
+function closeServer(server) {
+  return new Promise((resolve, reject) => {
+    server.close(error => error ? reject(error) : resolve());
+    server.closeAllConnections();
+  });
+}
+
+module.exports = async function globalSetup() {
+  const server = await startServer(0);
+  // Playwright's baseURL fixture reads this value in each worker.
+  process.env.PLAYWRIGHT_TEST_BASE_URL = `http://127.0.0.1:${server.address().port}`;
+  return () => closeServer(server);
+};
+
+if (require.main === module) {
+  startServer(Number(process.env.PORT || 4173)).then(server => {
+    console.log(`Agentic-Programming test server listening on http://127.0.0.1:${server.address().port}`);
+    process.once('SIGINT', () => closeServer(server));
+    process.once('SIGTERM', () => closeServer(server));
+  });
+}

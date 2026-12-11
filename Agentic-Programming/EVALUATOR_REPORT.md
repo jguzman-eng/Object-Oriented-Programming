@@ -1,5 +1,75 @@
 # Evaluator Agent Report
 
+## Corrected curriculum verification, 10 December 2026
+
+**Pass for module order, renderer schema and assessment mapping.** I loaded the three curriculum scripts in the order declared by `index.html` and checked the resulting array against the [course schedule](DevelopmentDoc.md#course-schedule). All 11 IDs matched in order. The brief specifies topic identities. The IDs below are the implementation's route keys. The roadmap numbers the same array in order, and the route resolves the selected ID against that array. See [app.js](app.js#L75) and [route lookup](app.js#L214).
+
+Each row records the five questions in display order. Answer indices start at **0**, as in the radio values and scorer. Review slide numbers start at **1**, as shown to learners. I inspected the keyed option text and the corresponding lesson topics for all 55 questions.
+
+| Module | Route ID | Scheduled topic | Slides / labs | Answer indices, Q1–Q5 | Review slides, Q1–Q5 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | intro | Intro to C++ | 10 / 2 | 2,0,3,1,2 | 2,4,6,7,8 |
+| 2 | control | Control flow | 10 / 2 | 1,0,3,2,1 | 1,2,4,6,9 |
+| 3 | functions | Functions | 8 / 2 | 1,2,0,1,2 | 1,2,3,5,7 |
+| 4 | pointers | Pointers | 10 / 2 | 0,2,1,3,2 | 2,3,4,7,8 |
+| 5 | arrays | Arrays and vectors | 10 / 2 | 2,0,3,1,2 | 1,2,6,7,8 |
+| 6 | classes | Classes | 8 / 2 | 1,2,0,1,2 | 1,2,3,5,6 |
+| 7 | relationships | Composition and association | 8 / 2 | 0,1,2,0,1 | 1,3,5,6,7 |
+| 8 | inheritance | Inheritance and polymorphism | 10 / 2 | 1,3,0,2,1 | 3,4,7,8,10 |
+| 9 | interfaces | Interfaces and pure virtual functions | 10 / 2 | 2,0,3,1,2 | 1,3,4,6,8 |
+| 10 | design | OOP design patterns and templates | 8 / 2 | 1,2,0,1,2 | 1,2,3,5,7 |
+| 11 | gui | Graphical user interfaces | 8 / 2 | 0,1,2,0,1 | 1,2,3,5,6 |
+
+The in-memory Node checks exited successfully against the working-tree [foundations](curriculum/foundations.js), [storage](curriculum/storage.js) and [design](curriculum/design.js) scripts.
+
+- **100 slides.** Every title and paragraph was nonempty. Optional code and language fields held text, walkthroughs held text lists, trace rows matched their header width, and drills supplied a prompt, answer, hint and explanation. [Slide renderer](app.js#L163)
+- **22 labs.** Every lab supplied a prompt, starter, nonempty list of verification checks, worked solution and extension in the fields read by the editor and checklist. [Lab renderer](app.js#L148)
+- **55 questions.** Each supplied a prompt, distinct options, hint and explanation. Every integer `correct` selected an existing option, and every integer `slide` resolved within the same module. For example, inheritance Q2 keys passing by `const Ticket&` and points to slide 4 on slicing. GUI Q5 keys rendering the new state and points to slide 6 on refreshing the view. The results renderer uses `options[correct]` and sends `slide - 1` to the lesson navigator. [Assessment and results](app.js#L173)
+
+This review covers curriculum data and renderer source. Browser interaction and lab compilation were outside its scope.
+
+## Fresh rebuild · 10 December 2026
+
+**Status: publisher research and acceptance rubric complete. Implementation review awaits the owner's handoff.** The findings under the historical heading refer to an earlier build. Baseline at intake was `7e4505e`. The governing brief is [DevelopmentDoc.md](DevelopmentDoc.md).
+
+### Publisher evidence available to the curriculum author
+
+| Assigned edition | What the public material verifies |
+| --- | --- |
+| Paul Deitel and Harvey Deitel, *C++ How to Program: Late Objects Version*, 7e | Print ISBN-13 **9780132165419**, ISBN-10 **0132165414**. Pearson published it in August 2010 with a 2011 copyright, consistent with the year in the brief. Students meet functions in chapter 5, arrays/vectors in 6, pointers in 7, sequential files in 8 and class development in 9. The other seventh edition, ISBN **9780136117261**, introduces classes in chapter 3. [Pearson catalog and TOC](https://www.pearson.com/en-us/subject-catalog/p/c-how-to-program-late-objects-version/P200000014443) · [InformIT edition record and sample contents](https://www.informit.com/store/c-plus-plus-how-to-program-late-objects-version-9780132165419) · [Other seventh edition](https://www.informit.com/store/c-plus-plus-how-to-program-9780136117261) |
+| Deitel sample availability | The authors' older-books page links the Late Objects 7e entry to Pearson's edition-labeled **code examples** page. That page lists chapter-specific ZIPs and an all-examples archive. The direct chapter 5 ZIP request returned HTTP 403 here. The verified public material is the publisher's sample index and the TOC. A readable public prose chapter for this exact edition remains unverified. [Authors' index](https://deitel.com/other-books/) · [Pearson code examples](https://media.pearsoncmg.com/ph/esm/deitel/cpphtp_7/codeExamples/code_Examples.html) |
+| John Sharp, *Microsoft Visual C# Step by Step*, 10e | Microsoft Press, 2022. Print ISBN **9780137619832**, eBook ISBN **9780137620036**. The publisher supplies the TOC and chapter 8 in HTML and PDF. Printed pp. 215–218 illustrate how `ref` and `out` affect the caller's variable. The earlier copying example explains why mutation of an object can be visible through an ordinary by-value reference-type parameter. This is directly usable evidence for the functions and storage lessons. [Publisher catalog and TOC](https://www.microsoftpressstore.com/store/microsoft-visual-c-sharp-step-by-step-9780137619832) · [Chapter 8 HTML](https://www.microsoftpressstore.com/articles/article.aspx?p=3131577) · [Sample PDF with detailed TOC](https://www.microsoftpressstore.com/content/images/9780137619832/samplepages/9780137619832_Sample.pdf) |
+
+#### Course sequence and edition crosswalk
+
+The brief sets the 11 module topics and their order. Some chapter numbers alongside those topics describe different content in the assigned books. The following crosswalk identifies where the publisher TOCs support a lesson and where original course design is needed. [Course schedule](DevelopmentDoc.md#course-schedule) · [Deitel TOC](https://www.pearson.com/en-us/subject-catalog/p/c-how-to-program-late-objects-version/P200000014443) · [Sharp TOC](https://www.microsoftpressstore.com/store/microsoft-visual-c-sharp-step-by-step-9780137619832)
+
+| Modules | Edition-specific support |
+| --- | --- |
+| 1–6 · Intro, control flow, functions, pointers, arrays/vectors, classes | Deitel 1–2, 3–4, 5, 7, 6 and 9–10 respectively. Sharp 3 supports methods/scope, 7–8 classes and references, and 10 arrays. Use Sharp chapter 8 to distinguish C# reference semantics from C++ pointer operations. |
+| 7 · Composition and association | Deitel 11 covers operator overloading and 12 covers inheritance. Use an original worked ownership/lifetime decision for the scheduled relationships topic and identify the particular example or section behind a more specific source claim. |
+| 8–9 · Inheritance, polymorphism, interfaces | Deitel 12–13 and Sharp 12–13 support inheritance and polymorphic design. Sharp 13 explicitly covers interfaces and abstract classes. Deitel 8, 15 and 16 cover sequential files, streams and exceptions, respectively, which can supply a context for an interface exercise. |
+| 10 · Patterns and templates | Deitel 5 supports recursion and 14 templates. Sharp 17 covers generics. Named patterns and SOLID design decisions need their own instructional evidence. Deitel 19 covers search/sort. |
+| 11 · GUIs | Deitel 19–20 cover search/sort and data structures. Sharp 20 supports events and 25 supports UWP UI implementation. Label a browser simulation or a different toolkit according to what the learner actually uses. |
+
+### Rebuild acceptance rubric
+
+These are checks against the brief's purpose, constraints, failure conditions, outcomes, design and schedule. The examples in the right column describe ways to establish acceptance. The brief gives an approximate teaching workload and leaves the lab format, compiler, number of quiz items and grading method to the implementation. [Purpose](DevelopmentDoc.md#project-description) · [Constraints and failure conditions](DevelopmentDoc.md#constraints) · [Outcomes](DevelopmentDoc.md#student-learning-outcomes)
+
+| Criterion | Evidence needed to accept |
+| --- | --- |
+| Course coverage and accuracy (§§ Course Description, Student Learning Outcomes, Course Schedule) | Inspect all 11 modules in the scheduled order. Identify where the learner applies (1) C++/C# features, inline functions, reference parameters and scope, (2) a recursive definition and one template across types, (3) inheritance and polymorphic substitution for reuse/decoupling, (4) constrained class modeling with a reasoned tradeoff and (5) SOLID design. Locate hands-on treatment of encapsulation, storage/lifetime, exceptions and debugging. Check the behavior of worked examples against their explanations, including language-specific differences. |
+| Self-contained depth and two sessions (§ Project Description) | For each module identify what the student learns and does during two sessions of roughly 75 minutes per teaching week, taking the actual schedule into account. Read sequences end to end. Look for explanation, a worked decision or execution trace, guided application, and a new problem the student can solve with the preceding instruction. Record concrete student work that makes the time plausible. A pair of time labels or a count of slides alone cannot establish course depth. |
+| Labs and coding practice (§ Project Description, priority on practical experience) | Identify coding practice throughout instruction and a meaningful task for each session. In sampled labs, use the starter information, make or trace a change, inspect an observable result, try a boundary or mistaken case, and use feedback or a worked check to revise it. Record the actual task and result. A predicted trace, editor, simulation or local compile exercise can each contribute if the student performs substantive work and can check it from within the course material. |
+| Assessment traceability (§§ Project Description, Constraints) | Map every assessed concept to a specific earlier slide, example or practice that teaches the reasoning needed for the correct answer. Record module, item, objective, prior teaching location and any unsupported step. Follow sampled items in learner order and solve them using only the earlier material. Verify optional hints, selectable choices and a deliberate submit action. |
+| Source honesty (§ Recommended Textbooks and primary-source direction) | Check the assigned editions, format-specific ISBNs and source links. Establish whether a claim comes from a TOC, actual chapter text, a code example or an original course activity. Match specific attributions to the accessible evidence. Keep the course's topic ordering while labeling genuine publisher chapter subjects accurately. |
+| Theme and engagement (§§ Design, Project Description) | View the roadmap, lesson, lab and assessment. Black/orange should carry through these screens. Inspect whether the artwork and labels communicate computing or computer engineering and whether text, code and choices remain readable and usable. Record a concrete interaction or visual that helps explain the lesson. |
+| Reliability and progression (§§ Inputs and Expected Outputs, Constraints, Failure Conditions) | Use a fresh learner profile. Enter lessons and practice, request a hint, submit, fail and retake. Check exactly 70% stays locked and a score above 70% unlocks the next module. If item counts make 70% unreachable in the UI, inspect the exact threshold separately and record reachable scores on both sides. Pass, then score lower, reload and revisit. Verify highest and latest independently, earned access survives, retakes remain available, and override permits review without awarding completion by merely viewing a module. Record platform, observed results and any checks limited to code inspection. |
+
+For the implementation review, record the exact build inspected, findings in priority order, learner-visible reproduction steps and the smallest correction that satisfies each failed criterion. Record which lessons and labs were exercised, the breadth of the traceability audit, and any runtime limitations. The legacy report below supplies history only.
+
+## Historical reviews of the previous implementation
+
 ## Follow-up after developer update — 2026-12-10
 
 The developer addressed the highest-priority functional gaps identified below: the Functions module now teaches and assesses exception handling; the practical lab must be answered correctly before quiz access; unfinished quiz state is persisted; and roadmap cards expose button semantics and focus styling. Runtime verification remains pending because Node/npm are unavailable in the primary environment.

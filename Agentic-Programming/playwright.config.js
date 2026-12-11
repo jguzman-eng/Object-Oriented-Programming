@@ -23,12 +23,11 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  reporter: [['list'], ['html', { open: 'never' }]],
+  // Own the HTTP listener in the runner so Windows teardown needs no process-tree kill.
+  globalSetup: './tests/server.cjs',
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    /* Base URL to use in actions like `await page.goto('')`. */
-    baseURL: 'http://127.0.0.1:4173',
-
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
   },
@@ -71,13 +70,5 @@ export default defineConfig({
     // },
   ],
 
-  /* Serve the static learning platform locally before browser tests. */
-  webServer: {
-    // Launch Node directly so Playwright can terminate the server cleanly on Windows.
-    command: 'node tests/server.cjs',
-    url: 'http://127.0.0.1:4173/index.html',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-  },
 });
 

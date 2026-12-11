@@ -1,5 +1,13 @@
 # Developer Agent Progress Log
 
+## Curriculum integration repair
+
+Executing the three classic scripts in page order registered six modules. Each script ended after its second module. The missing definitions were functions, classes, class relationships, patterns/templates and GUIs.
+
+Added those five definitions to the existing scripts. Each has eight instructional slides, two coding labs and five assessment questions linked to the slide that teaches the answer. The course now registers 11 modules in schedule order, with 100 slides, 22 labs and 55 questions. Startup checks the exact ID sequence and reports missing IDs. The home continue action opens the learner’s next module through the existing module-opening handler.
+
+All eight restored C++17 lab solutions compiled with g++ and ran their embedded assertions successfully. The two additional labs use C#, including a Windows Forms desktop lab. See TESTER_REPORT.md for the Chromium run and EVALUATOR_REPORT.md for the independent integration check.
+
 ## 2026-12-10 — Developer correction and validation: roadmap card role contract
 
 ### Correction
