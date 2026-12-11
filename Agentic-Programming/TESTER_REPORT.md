@@ -1,5 +1,13 @@
 # Tester Agent Report
 
+## 2026-12-10 class model integration
+
+Before the refactor, all nine existing Chromium tests passed. After integration, all 11 tests passed in Chromium and all 11 passed in WebKit. The combined run finished in 15.4 seconds with exit code 0.
+
+Two new regression cases cover the class model. A browser loaded with a pre-refactor record retained the student's slide position, unlocked successor, latest score, best score and attempt count. A ten-question assessment exercised the exact passing boundary that the five-question course quizzes cannot produce. A score of 70% failed, 80% passed, and grading rejected missing and out-of-range answers.
+
+The original journeys also passed for lesson gates, assessment hints, retakes, lab drafts and checklists, override, reload and reset. Run from `Agentic-Programming` with `npm.cmd run test -- --project=chromium --project=webkit --workers=4 --reporter=list`.
+
 ## Fresh ECE 2310 rebuild, 2026-12-10
 
 ### Migration plan

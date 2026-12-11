@@ -342,3 +342,44 @@ test('a lower retake persists latest, highest, attempts and completed-lesson rev
   await openModule(page, mod);
   await expect(heading(page, mod.slides[1].title)).toBeVisible();
 });
+
+test('a returning student keeps saved scores, unlocked modules and reading position', async ({ page }) => {
+  const [intro, control] = await course(page);
+  // Snapshot in the format written before the class model was introduced.
+  await page.evaluate(() => {
+    const record = {
+      position: 1, furthest: 1, solved: {}, drafts: {}, checks: {}, labs: {},
+      selections: {}, attempts: 2, best: 100, latest: 60, completed: true,
+      lastAnswers: null,
+    };
+    localStorage.setItem('bitwise-ece2310-v1', JSON.stringify({
+      override: false, last: 'intro', records: { intro: record },
+    }));
+  });
+  await page.reload();
+  await completion(page, 1);
+  await expect(card(page, control.title).getByRole('button')).toBeEnabled();
+  await nav(page, 'Progress').click();
+  await expectProgressRow(page, intro.title, '60%', '100%', 2);
+  await nav(page, 'Curriculum').click();
+  await openModule(page, intro);
+  await expect(heading(page, intro.slides[1].title)).toBeVisible();
+});
+
+test('assessment grading requires valid answers and strictly more than 70 percent', async ({ page }) => {
+  const results = await page.evaluate(() => {
+    const assessment = new Assessment(Array.from({ length: 10 }, () => ({
+      options: ['correct', 'incorrect'], correct: 0,
+    })));
+    const answers = Array(10).fill(1).fill(0, 0, 7);
+    const exact = assessment.grade(answers);
+    answers[7] = 0;
+    const above = assessment.grade(answers);
+    answers[9] = 2;
+    return { exact, above, invalid: assessment.grade(answers), partial: assessment.grade([0]) };
+  });
+  expect(results.exact).toMatchObject({ score: 70, passed: false });
+  expect(results.above).toMatchObject({ score: 80, passed: true });
+  expect(results.invalid).toBeNull();
+  expect(results.partial).toBeNull();
+});

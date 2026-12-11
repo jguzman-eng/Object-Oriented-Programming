@@ -1,5 +1,13 @@
 # Evaluator Agent Report
 
+## Class model review, 10 December 2026
+
+**Accepted.** I reviewed the new class design against the [development document](DevelopmentDoc.md) and the [class diagram](images/class%20diagram.png). The prose mentions inheritance, while the diagram shows ownership. The implementation follows the diagram. The curriculum owns 11 modules, and each module owns multiple lessons and one assessment.
+
+- I traced the reader, quiz and submission handlers from [app.js](app.js) into [the model](curriculum/model.js). Lessons determine practice readiness, modules check quiz eligibility, assessments validate and grade answers, and the tracker updates the module's latest score, best score, completion and attempt count.
+- I ran the previous and updated renderers in Node with the same saved student records. All 136 comparisons produced identical HTML, covering the curriculum, progress and sources pages, each module's entry, quiz and results pages, and all 100 individual lesson slides. This compared generated markup. Browser interaction results are recorded in the [tester report](TESTER_REPORT.md).
+- The original local-storage key, module identifiers, record fields and legacy ID mappings are preserved. The three course content files and stylesheet have no changes in this revision.
+
 ## Corrected curriculum verification, 10 December 2026
 
 **Pass for module order, renderer schema and assessment mapping.** I loaded the three curriculum scripts in the order declared by `index.html` and checked the resulting array against the [course schedule](DevelopmentDoc.md#course-schedule). All 11 IDs matched in order. The brief specifies topic identities. The IDs below are the implementation's route keys. The roadmap numbers the same array in order, and the route resolves the selected ID against that array. See [app.js](app.js#L75) and [route lookup](app.js#L214).

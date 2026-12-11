@@ -245,4 +245,9 @@ ChatGPT provided feedback, example prompts for Codex, suggested architecture and
 
 These were suggestions for me to review, not a record of which changes were ultimately adopted. My intention was to use ChatGPT as a consultant while remaining responsible for the project's design decisions and specifications.
 
-Continutation of project so this is a later date
+* End of chatGPT. This is me onward
+
+I used it to figure our which AI model to choose to redo the project. Answered with GPT-6.2 Astra on extra high. Then I ran out of tokens so then I asked which model will be able to finish it without running out and it said GPT6.2 Astra but this time on medium. That completed it and it finished the rest of the software. Other things like any additions to the development doc or the seperation of logs within the 3 agents came from me or from advice from the professor.
+
+In this version, I will apply some object oriented programming lessons within the development doc and then have it update the software.
+I asked chat to generate an image that follows the way I setup my classes

@@ -161,3 +161,10 @@ The Tester Agent reproduced all six Chromium failures and identified one shared 
 
 Observed working-tree changes: `DevelopmentDoc.md`, `EVALUATOR_REPORT.md`, `PROGRESS_LOG.md`, `TESTER_REPORT.md`, `app.js`, `styles.css`, and `tests/learning-platform.spec.js`. Generated Playwright outputs are in `playwright-report/` and `test-results/`. This evaluator modified only `EVALUATOR_REPORT.md` and `PROGRESS_LOG.md`.
 
+
+## 2026-12-10 — Developer agent · Curriculum class model
+
+- Implemented the ownership relationships in the supplied class diagram. A Curriculum builds 11 Module objects from the course files. Each Module owns a Lesson for every slide and an Assessment containing its questions.
+- Moved lesson readiness, assessment eligibility, grading, and syllabus validation into the corresponding classes. The reader, assessment form, results, and roadmap use the model directly.
+- Moved progress storage, migration, unlocking, and recording attempts into ProgressTracker. Existing browser records still use the same keys, module IDs, slide positions, and score fields.
+- Ran Node syntax checks for the model and app. Exercised all 11 modules with incomplete submissions, full marks, and a zero-score retake. Verified retained highest scores, updated latest scores, attempt counts, and completion. Confirmed exactly 70% fails.

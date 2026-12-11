@@ -25,6 +25,7 @@ NeetCode, Potential inspiration: structured curriculum, learning roadmaps and pr
 ## Design 
 ### Inputs and Expected Outputs
 Inputs from user should consist of clicking into each module, being able to click the override button, click through the lessons, click on the multiple choice questions' answers, click on the hint button to drop down, click on the submit button after finshing answering the quiz
+Outputs
 
 ### Constraints
 - The educational material must align with the ECE 2310 course description, learning outcomes, and course schedule.
@@ -86,13 +87,16 @@ Module 10: Chapter 5, 19 Object Oriented Programming Design Patterns, Templates
 (Week 12, 13)
 Module 11: Chapter 19, 20 Graphical User Interfaces (Week 15)
 
-### Prioritis and Expected Behaivior
+### Priorities and Expected Behaivior
 - Educational Accuracy
 - Depth of instruction
 - Practical programing experience
 - Student engagement and fun
 - Functional reliability
 - Visual appearance
+
+### Class Design and Relationships
+Make a class for the whole curriculum. Curicullum contains the 11 modules. Then create a class for module that includes all the seperate modules and curriculum inherits from those modules. Within that module it should include all the content necessary. Make a class for the lesson that gives information to the module class. There should be multiple lessons. Create an assessments class that has all the assessments. The module should be composed of the lesson and assessment classes. The lesson and assessment should belong to each module. There should be a class for the progress tracker that tracks progress of the latest and highest scores and interacts with the modules and assessments.
 
 ## 3 Agents
 Seperate some task within 3 seperat3 agents:
